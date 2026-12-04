@@ -20,12 +20,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.soulspaceapp.viewmodel.AuthViewModel
+import com.example.soulspaceapp.viewmodel.UserViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
     navController: NavHostController,
-    viewModel: AuthViewModel
+    viewModel: AuthViewModel,
+    userViewModel: UserViewModel
 ) {
     val context = LocalContext.current
 
@@ -59,7 +61,6 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-
             Text(
                 text = "SoulSpace",
                 fontSize = 40.sp,
@@ -99,7 +100,10 @@ fun LoginScreen(
 
                     OutlinedTextField(
                         value = email,
-                        onValueChange = { email = it },
+                        onValueChange = {
+                            email = it
+                            errorMessage = ""
+                        },
                         placeholder = { Text("Email", color = Color.Gray) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
@@ -118,7 +122,10 @@ fun LoginScreen(
 
                     OutlinedTextField(
                         value = password,
-                        onValueChange = { password = it },
+                        onValueChange = {
+                            password = it
+                            errorMessage = ""
+                        },
                         placeholder = { Text("Password", color = Color.Gray) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
@@ -136,21 +143,28 @@ fun LoginScreen(
 
                     if (errorMessage.isNotBlank()) {
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text(text = errorMessage, color = Color(0xFFC70039), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                        Text(
+                            text = errorMessage,
+                            color = Color(0xFFC70039),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
+                        )
                     }
 
                     Spacer(modifier = Modifier.height(28.dp))
 
                     Button(
                         onClick = {
-                            if (email.isBlank() || password.isBlank()) {
+                            val cleanEmail = email.trim()
+                            if (cleanEmail.isBlank() || password.isBlank()) {
                                 errorMessage = "Please enter both email and password"
                                 return@Button
                             }
 
-                            viewModel.login(email, password) { success, msg ->
+                            viewModel.login(cleanEmail, password) { success, msg ->
                                 if (success) {
-                                    navController.navigate(route = "menu") {
+                                    userViewModel.setCurrentUserByEmailOrUsername(cleanEmail)
+                                    navController.navigate(route = "home") {
                                         popUpTo("login") { inclusive = true }
                                     }
                                 } else {
