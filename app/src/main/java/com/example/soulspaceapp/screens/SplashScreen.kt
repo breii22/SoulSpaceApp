@@ -11,10 +11,8 @@ fun SplashScreen(
     viewModel: AuthViewModel
 ) {
     LaunchedEffect(key1 = Unit) {
-        if (viewModel.isLogin()) {
-            navController.navigate( route = "dashboard")
-        } else {
-            navController.navigate( route = "login")
+        navController.navigate(route = "login") {
+            popUpTo("splash") { inclusive = true }
         }
     }
 }

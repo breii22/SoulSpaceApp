@@ -1,5 +1,6 @@
 package com.example.soulspaceapp.screens
 
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -23,7 +24,7 @@ import com.example.soulspaceapp.viewmodel.AuthViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RegisterScreen(
+fun RegistrationScreen(
     navController: NavHostController,
     viewModel: AuthViewModel
 ) {
@@ -55,6 +56,7 @@ fun RegisterScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
+                .statusBarsPadding()
                 .padding(24.dp)
         ) {
             Spacer(modifier = Modifier.height(10.dp))
@@ -87,36 +89,45 @@ fun RegisterScreen(
                 ) {
                     OutlinedTextField(
                         value = emailInput,
-                        onValueChange = { emailInput = it },
+                        onValueChange = {
+                            emailInput = it
+                            errorMessage = ""
+                        },
                         placeholder = { Text("Email", color = Color.Gray) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         shape = CircleShape,
-                        colors = registerInputColors(inputBg, primaryPink, textDark)
+                        colors = regFieldColors(inputBg, primaryPink, textDark)
                     )
                     Spacer(modifier = Modifier.height(10.dp))
 
                     OutlinedTextField(
                         value = passwordInput,
-                        onValueChange = { passwordInput = it },
+                        onValueChange = {
+                            passwordInput = it
+                            errorMessage = ""
+                        },
                         placeholder = { Text("Password", color = Color.Gray) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         shape = CircleShape,
-                        colors = registerInputColors(inputBg, primaryPink, textDark)
+                        colors = regFieldColors(inputBg, primaryPink, textDark)
                     )
                     Spacer(modifier = Modifier.height(10.dp))
 
                     OutlinedTextField(
                         value = confirmPasswordInput,
-                        onValueChange = { confirmPasswordInput = it },
+                        onValueChange = {
+                            confirmPasswordInput = it
+                            errorMessage = ""
+                        },
                         placeholder = { Text("Confirm Password", color = Color.Gray) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         shape = CircleShape,
-                        colors = registerInputColors(inputBg, primaryPink, textDark)
+                        colors = regFieldColors(inputBg, primaryPink, textDark)
                     )
 
                     if (errorMessage.isNotBlank()) {
@@ -128,8 +139,9 @@ fun RegisterScreen(
 
                     Button(
                         onClick = {
+                            val cleanEmail = emailInput.trim()
                             when {
-                                emailInput.isBlank() || passwordInput.isBlank() || confirmPasswordInput.isBlank() -> {
+                                cleanEmail.isBlank() || passwordInput.isBlank() || confirmPasswordInput.isBlank() -> {
                                     Toast.makeText(
                                         context,
                                         "Please complete all fields",
@@ -146,16 +158,18 @@ fun RegisterScreen(
                                     errorMessage = "Passwords do not match"
                                 }
                                 else -> {
-                                    viewModel.registration(emailInput, passwordInput) { success, msg ->
+                                    viewModel.registration(cleanEmail, passwordInput) { success, msg ->
                                         if (success) {
                                             Toast.makeText(
                                                 context,
-                                                "Registration successful!",
+                                                "Account created! Complete your profile.",
                                                 Toast.LENGTH_SHORT
                                             ).show()
-                                            navController.navigate(route = "login") {
-                                                popUpTo("register") { inclusive = true }
-                                            }
+                                            val encodedEmail = Uri.encode(cleanEmail)
+                                            val encodedPassword = Uri.encode(passwordInput)
+                                            navController.navigate(
+                                                "sec_register?email=$encodedEmail&password=$encodedPassword"
+                                            )
                                         } else {
                                             Toast.makeText(
                                                 context,
@@ -177,7 +191,7 @@ fun RegisterScreen(
                             contentColor = Color.White
                         )
                     ) {
-                        Text(text = "Save & Register", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text(text = "Next", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -204,7 +218,7 @@ fun RegisterScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun registerInputColors(bg: Color, border: Color, text: Color) = OutlinedTextFieldDefaults.colors(
+fun regFieldColors(bg: Color, border: Color, text: Color) = OutlinedTextFieldDefaults.colors(
     focusedContainerColor = bg,
     unfocusedContainerColor = bg,
     focusedBorderColor = border,
